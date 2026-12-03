@@ -12,6 +12,8 @@ import requests
 import singer
 from singer import bookmarks, metadata, metrics
 
+from tap_codex import nango
+
 session = requests.Session()
 logger = singer.get_logger()
 
@@ -458,6 +460,9 @@ def main() -> None:
     cli_parser.parse_known_args()
 
     args = singer.utils.parse_args(REQUIRED_CONFIG_KEYS)
+
+    if nango.uses_nango(args.config):
+        args.config["api_key"] = nango.nango_api_key(args.config)
 
     if not args.config.get("api_key"):
         env_api_key = os.getenv("CODEX_API_KEY")
